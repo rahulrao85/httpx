@@ -583,12 +583,9 @@ class BaseClient:
 
     def _set_timeout(self, request: Request) -> None:
         if "timeout" not in request.extensions:
-            timeout = (
-                self.timeout
-                if isinstance(self.timeout, UseClientDefault)
-                else Timeout(self.timeout)
+            request.extensions = dict(
+                **request.extensions, timeout=self._timeout.as_dict()
             )
-            request.extensions = dict(**request.extensions, timeout=timeout.as_dict())
 
 
 class Client(BaseClient):
