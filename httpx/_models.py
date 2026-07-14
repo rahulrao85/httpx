@@ -68,7 +68,12 @@ def _normalize_header_key(key: str | bytes, encoding: str | None = None) -> byte
     """
     Coerce str/bytes into a strictly byte-wise HTTP header key.
     """
-    return key if isinstance(key, bytes) else key.encode(encoding or "ascii")
+    if isinstance(key, bytes):
+        return key
+    key = key.encode(encoding or "ascii")
+    if b"\r" in key or b"\n" in key:
+        raise ValueError("Header key must not contain CR or LF characters.")
+    return key
 
 
 def _normalize_header_value(value: str | bytes, encoding: str | None = None) -> bytes:
@@ -76,10 +81,15 @@ def _normalize_header_value(value: str | bytes, encoding: str | None = None) -> 
     Coerce str/bytes into a strictly byte-wise HTTP header value.
     """
     if isinstance(value, bytes):
+        if b"\r" in value or b"\n" in value:
+            raise ValueError("Header value must not contain CR or LF characters.")
         return value
     if not isinstance(value, str):
         raise TypeError(f"Header value must be str or bytes, not {type(value)}")
-    return value.encode(encoding or "ascii")
+    value = value.encode(encoding or "ascii")
+    if b"\r" in value or b"\n" in value:
+        raise ValueError("Header value must not contain CR or LF characters.")
+    return value
 
 
 def _parse_content_type_charset(content_type: str) -> str | None:
