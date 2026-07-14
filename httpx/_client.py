@@ -950,7 +950,6 @@ class Client(BaseClient):
                     except StopIteration:
                         return response
 
-                    response.history = list(history)
                     response.read()
                     request = next_request
                     history.append(response)
@@ -1665,7 +1664,6 @@ class AsyncClient(BaseClient):
                     except StopAsyncIteration:
                         return response
 
-                    response.history = list(history)
                     await response.aread()
                     request = next_request
                     history.append(response)
